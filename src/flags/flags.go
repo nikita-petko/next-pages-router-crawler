@@ -32,6 +32,12 @@ var (
 	// CachePath is the path to the cache directory. Defaults to .cache. This is required. (environment variable: CACHE_PATH)
 	CachePath = flag.String("cache-path", ".cache", "The path to the cache directory. Defaults to .cache. This is required. (environment variable: CACHE_PATH)")
 
+	// CacheMaxAge is the maximum age of cached response files since their last write.
+	CacheMaxAge = flag.Duration("cache-max-age", 14*24*time.Hour, "Maximum age of cached responses since their last write. (environment variable: CACHE_MAX_AGE)")
+
+	// CacheMaxSize is the maximum combined size of cached response files in bytes.
+	CacheMaxSize = flag.Int64("cache-max-size", 1<<30, "Maximum combined size of cached responses in bytes. (environment variable: CACHE_MAX_SIZE)")
+
 	// OutputPath is the path to the output directory. Defaults to .output. This is required. (environment variable: OUTPUT_PATH)
 	OutputPath = flag.String("output-path", ".output", "The path to the output directory. Defaults to .output. This is required. (environment variable: OUTPUT_PATH)")
 

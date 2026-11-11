@@ -20,11 +20,17 @@ func Setup() {
 		return
 	}
 
+	if *flags.CacheMaxAge <= 0 || *flags.CacheMaxSize <= 0 {
+		glog.Fatalf("Cache max age and max size must be positive.")
+	}
+
 	if *flags.ClearCache {
 		err := os.RemoveAll(*flags.CachePath)
 		if err != nil {
 			glog.Fatalf("Failed to clear cache directory: %v", err)
 		}
+
+
 	}
 
 	// Create cache directory if it doesn't exist
@@ -40,8 +46,17 @@ func Setup() {
 		glog.Fatalf("Failed to acquire lock on cache directory: %v", err)
 	}
 
-	if err := initializeHashMap(); err != nil {
+	retained, err := pruneFiles()
+	if err != nil {
+		glog.Fatalf("Failed to prune cache: %v", err)
+	}
+
+	if err := initializeHashMap(retained); err != nil {
 		glog.Fatalf("Failed to initialize hash map: %v", err)
+	}
+
+	if err := persistHashMap(); err != nil {
+		glog.Fatalf("Failed to persist hash map: %v", err)
 	}
 
 	glog.Infof("Cache setup complete. Cache directory: %s", *flags.CachePath)
@@ -49,12 +64,14 @@ func Setup() {
 
 // Close releases the lock on the cache directory and performs any necessary cleanup.
 func Close() {
+	if err := persistHashMap(); err != nil {
+		glog.Errorf("Failed to persist hash map: %v", err)
+	}
+
 	if lock != nil {
 		err := lock.Unlock()
 		if err != nil {
 			glog.Errorf("Failed to release lock on cache directory: %v", err)
 		}
 	}
-
-	persistHashMap()
 }

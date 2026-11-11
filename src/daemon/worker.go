@@ -9,6 +9,7 @@ import (
 
 	"github.com/golang/glog"
 	"github.vmminfra.dev/mfdlabs/next-pages-router-crawler/alerting"
+	"github.vmminfra.dev/mfdlabs/next-pages-router-crawler/cache"
 	"github.vmminfra.dev/mfdlabs/next-pages-router-crawler/flags"
 	"github.vmminfra.dev/mfdlabs/next-pages-router-crawler/next"
 	"github.vmminfra.dev/mfdlabs/next-pages-router-crawler/sourcemap"
@@ -31,7 +32,13 @@ func combineErrors(initialError error, errs ...error) error {
 // DoWork is the function that is intended to perform the main work of the daemon.
 // It takes a context.Context parameter, which can be used to manage cancellation and timeouts for the work being performed.
 // It is exported to allow single run work.
-func DoWork() error {
+func DoWork() (workErr error) {
+	defer func() {
+		if err := cache.Prune(); err != nil {
+			workErr = combineErrors(workErr, fmt.Errorf("pruning cache: %w", err))
+		}
+	}()
+
 	buildManifest, nextData, initialAssetUrls, err := next.FetchInitialNextPageData()
 	if err != nil {
 		if errors.Is(err, next.CachedBuildIdIsSameError) {

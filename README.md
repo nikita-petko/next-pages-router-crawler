@@ -198,6 +198,10 @@ Commit:
         Is the AWS SNS Credentials coming from a profile file? If not use enviornment variables. (environment variable: AWS_CREDENTIALS_FROM_PROFILE)
   -cache-path string
         The path to the cache directory. Defaults to .cache. This is required. (environment variable: CACHE_PATH) (default ".cache")
+  -cache-max-age duration
+        Maximum age of cached responses since their last write. (environment variable: CACHE_MAX_AGE) (default 336h0m0s)
+  -cache-max-size int
+        Maximum combined size of cached responses in bytes. (environment variable: CACHE_MAX_SIZE) (default 1073741824)
   -clear-cache
         Clear the cache before starting the daemon. (environment variable: CLEAR_CACHE)
   -clear-output
@@ -264,10 +268,13 @@ next-pages-router-crawler \
 
 ### Output & cache layout
 
-- `--cache-path/<host>/<path>.cache` — raw cached HTTP response bodies, validated against the response `ETag` via an MD5 hash.
+- `--cache-path/<host>/<path>/.cache` — raw cached HTTP response bodies, validated against the response `ETag` via an MD5 hash.
 - `--cache-path/<host>/<path>/.build` — the last-seen Next.js build ID for that target.
+- `--cache-path/hashes.json` — the response-file hash index.
 - `--cache-path/cache.lock` — an exclusive lock file preventing concurrent crawler instances from corrupting the cache.
 - `--output-path/<host>/<original module path>` — recovered original source files, with `webpack://`/`turbopack://` prefixes stripped from their paths.
+
+Cached responses expire 14 days after their last write by default. The total size of response files is limited to 1 GiB by default, evicting the oldest writes first. Configure these positive limits with `--cache-max-age` / `CACHE_MAX_AGE` (a Go duration such as `336h`) and `--cache-max-size` / `CACHE_MAX_SIZE` (bytes). Hits do not renew the age. Pruning runs at startup and after each crawl, including failed crawls, so the limit can be temporarily exceeded during a crawl. The hash index, build IDs, lock file, and recovered output are not counted or removed by these limits. Evicted responses are downloaded again if needed.
 
 ## Project layout
 

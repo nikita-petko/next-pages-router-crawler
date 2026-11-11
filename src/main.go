@@ -40,9 +40,8 @@ func main() {
 	alerting.Setup()
 
 	if *flags.Pulse {
-		defer cache.Close()
-
 		err := daemon.DoWork()
+		cache.Close()
 		if err != nil {
 			if errors.Is(err, next.CachedBuildIdIsSameError) {
 				os.Exit(2) // Exit with code 2 to indicate that the build ID is the same and no work was done.
@@ -54,16 +53,22 @@ func main() {
 		return
 	}
 
-	go daemon.Run()
-
 	// Wait for a signal to quit
 	daemon.CloseSignal = make(chan os.Signal, 1)
 
 	// We want to catch ALL signals to quit
 	signal.Notify(daemon.CloseSignal, syscall.SIGABRT, syscall.SIGINT, syscall.SIGTERM)
+	stop := make(chan struct{})
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		daemon.RunUntilStopped(stop)
+	}()
 	defer func() {
 		sig := <-daemon.CloseSignal
 
+		close(stop)
+		<-done
 		cache.Close()
 		glog.Flush()
 

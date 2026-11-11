@@ -1,5 +1,7 @@
 package flags
 
+import "github.com/golang/glog"
+
 func applyEnvironmentVariableFlags() {
 	getEnvironmentVariableOrFlag("INTERVAL", Interval)
 
@@ -8,6 +10,12 @@ func applyEnvironmentVariableFlags() {
 	getEnvironmentVariableOrFlag("BUILD_ID_OVERRIDE", BuildIdOverride)
 	getEnvironmentVariableOrFlag("FETCH_MODE", FetchMode)
 	getEnvironmentVariableOrFlag("CACHE_PATH", CachePath)
+	if err := getEnvironmentVariableOrFlag("CACHE_MAX_AGE", CacheMaxAge); err != nil {
+		glog.Fatalf("Invalid CACHE_MAX_AGE: %v", err)
+	}
+	if err := getEnvironmentVariableOrFlag("CACHE_MAX_SIZE", CacheMaxSize); err != nil {
+		glog.Fatalf("Invalid CACHE_MAX_SIZE: %v", err)
+	}
 	getEnvironmentVariableOrFlag("OUTPUT_PATH", OutputPath)
 	getEnvironmentVariableOrFlag("CLEAR_CACHE", ClearCache)
 	getEnvironmentVariableOrFlag("CLEAR_OUTPUT", ClearOutput)
