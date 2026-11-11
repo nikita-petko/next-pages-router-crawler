@@ -1,6 +1,7 @@
 # next-pages-router-crawler
 
 [![Go Build](https://github.com/nikita-petko/next-pages-router-crawler/actions/workflows/build.yml/badge.svg)](https://github.com/nikita-petko/next-pages-router-crawler/actions/workflows/build.yml)
+[![Go Test](https://github.com/nikita-petko/next-pages-router-crawler/actions/workflows/test.yml/badge.svg)](https://github.com/nikita-petko/next-pages-router-crawler/actions/workflows/test.yml)
 [![Build Docker Image](https://github.com/nikita-petko/next-pages-router-crawler/actions/workflows/build-docker.yml/badge.svg)](https://github.com/nikita-petko/next-pages-router-crawler/actions/workflows/build-docker.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 
@@ -162,6 +163,8 @@ This repository provides [releases](https://github.vmminfra.dev/mfdlabs/next-pag
     | `build-docker` | Build (and, in CI, push) a Docker image |
     | `test` | `go fmt`, `go vet`, and `go test` across the module |
     | `vendor` | Re-run `go mod tidy && go mod vendor` |
+
+    GitHub Actions also runs `go test -race -count=1 ./...` from `src` on pushes and pull requests.
 
     Built binaries are placed under `bin/<debug|release>/<os>/<arch>/`.
 

@@ -30,7 +30,6 @@ func Setup() {
 			glog.Fatalf("Failed to clear cache directory: %v", err)
 		}
 
-
 	}
 
 	// Create cache directory if it doesn't exist

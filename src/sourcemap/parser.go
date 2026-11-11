@@ -2,6 +2,7 @@ package sourcemap
 
 import (
 	"encoding/json"
+	"fmt"
 
 	"github.vmminfra.dev/mfdlabs/next-pages-router-crawler/cache"
 	"github.vmminfra.dev/mfdlabs/next-pages-router-crawler/sourcemap/types"
@@ -23,7 +24,10 @@ func parseSourceMap(sourceMapDataCached *cache.CacheGuard) (map[string]string, e
 
 	// Prioritize the "sections" field if it exists, otherwise use the "sources" and "sourcesContent" fields
 	if len(sourceMapDataJson.Sections) > 0 {
-		for _, section := range sourceMapDataJson.Sections {
+		for i, section := range sourceMapDataJson.Sections {
+			if section == nil || section.Map == nil {
+				return nil, fmt.Errorf("source map section %d has no map", i)
+			}
 			for i, source := range section.Map.Sources {
 				if i < len(section.Map.SourcesContent) {
 					sourceMap[source] = section.Map.SourcesContent[i]

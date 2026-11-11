@@ -11,6 +11,7 @@ import (
 	"net/http"
 	"os"
 	"path"
+	"strings"
 	"sync"
 
 	"github.com/golang/glog"
@@ -128,13 +129,15 @@ func isFileCachedByHash(headResp *http.Response, resolvedPath string) bool {
 	etag := headResp.Header.Get("ETag")
 
 	// Determine if weak ETag
-	if len(etag) > 0 && etag[0] == 'W' {
-		// Remove the weak prefix and quotes for comparison
-		etag = etag[2 : len(etag)-1]
+	if strings.HasPrefix(etag, "W/") {
+		etag = strings.TrimPrefix(etag, "W/")
+		if len(etag) < 2 || etag[0] != '"' || etag[len(etag)-1] != '"' {
+			return false
+		}
 	}
 
 	// Extract the hash from the ETag header (remove quotes)
-	if len(etag) > 0 && etag[0] == '"' && etag[len(etag)-1] == '"' {
+	if len(etag) >= 2 && etag[0] == '"' && etag[len(etag)-1] == '"' {
 		etag = etag[1 : len(etag)-1]
 	}
 

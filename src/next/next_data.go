@@ -34,6 +34,9 @@ func getNextData(htmlBody *gohtml.Node) (*types.NextData, error) {
 	if nextDataScript == nil {
 		return nil, fmt.Errorf("unable to find script tag with id of '%s' in page!", nextDataScriptId)
 	}
+	if nextDataScript.FirstChild == nil {
+		return nil, fmt.Errorf("script tag with id of '%s' is empty", nextDataScriptId)
+	}
 
 	nextData := &types.NextData{}
 	if err := json.Unmarshal([]byte(nextDataScript.FirstChild.Data), nextData); err != nil {
