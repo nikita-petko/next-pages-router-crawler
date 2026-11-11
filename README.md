@@ -117,7 +117,7 @@ If step 3 finds the build ID hasn't changed since the last successful run, the p
 ### Repository features
 
 - **Vendored Go modules** (`go mod vendor`) for fully reproducible, network-independent builds.
-- **Cross-platform Makefile** — debug and release (symbol-stripped) build targets for `linux`/`darwin`/`windows` across `x86`, `x64`, `arm`, and `arm64`, plus convenience `*-all` targets that build every architecture in one shot.
+- **Cross-compilation Makefile targets** — debug and release (symbol-stripped) builds for `linux`/`darwin`/`windows` across `x86`, `x64`, `arm`, and `arm64`, plus convenience `*-all` targets that build every architecture in one shot.
 - **Single-stage Dockerfile** producing a minimal image containing only the compiled release binary (source is removed post-build).
 - **CI (GitHub Actions)**:
   - [`build.yml`](.github/workflows/build.yml) — lints (`go vet`), builds a release binary, uploads it as an artifact, and cuts a GitHub Release on every push to `master`.
@@ -131,6 +131,7 @@ If step 3 finds the build ID hasn't changed since the last successful run, the p
 
 - [Go 1.25+](https://go.dev/dl/) (see `src/go.mod`)
 - [GNU Make](https://www.gnu.org/software/make/)
+- A POSIX-compatible shell for Make recipes (on Windows, use an environment such as Git Bash or MSYS2)
 - Docker (optional, for containerized builds/runs)
 
 ## Running
@@ -149,8 +150,12 @@ This repository provides [releases](https://github.vmminfra.dev/mfdlabs/next-pag
 2. Build via [make](https://www.gnu.org/software/make/):
 
     ```sh
-    make build-debug WITH_STDERR=1
+    make build-debug
     ```
+
+    The build targets use the checked-in vendor tree and do not update dependencies. Run `make vendor` explicitly after changing Go dependencies.
+    `GOOS` and `GOARCH` can be overridden on the Make command line, for example `make build-release GOOS=windows GOARCH=amd64`.
+    Build outputs are incremental: Make reuses an existing binary until Go source, module/vendor metadata, or the Makefile changes.
 
     Other useful targets:
 
@@ -161,8 +166,9 @@ This repository provides [releases](https://github.vmminfra.dev/mfdlabs/next-pag
     | `build-debug-<arch>` / `build-release-<arch>` | Build for a specific `x86`, `x64`, `arm`, or `arm64` target |
     | `build-debug-all` / `build-release-all` | Build every supported architecture |
     | `build-docker` | Build (and, in CI, push) a Docker image |
-    | `test` | `go fmt`, `go vet`, and `go test` across the module |
-    | `vendor` | Re-run `go mod tidy && go mod vendor` |
+    | `fmt` | Format Go source files |
+    | `test` | Run `go vet` and race-enabled unit tests across the module |
+    | `vendor` | Update `go.mod`, `go.sum`, and `vendor/` with `go mod tidy && go mod vendor` |
 
     GitHub Actions also runs `go test -race -count=1 ./...` from `src` on pushes and pull requests.
 
